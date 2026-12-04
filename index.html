@@ -1,10 +1,11 @@
 <!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>510K</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#14231a;color:#ffefce;font:16px Georgia,"Malgun Gothic",serif}main{max-width:1150px;margin:auto;padding:12px}header,.controls,.actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{margin:0;font-size:2.3rem}button,select{font:inherit;color:inherit;border:1px solid #ad9562;background:#1c3a2b;border-radius:7px;padding:8px;min-height:43px}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}:focus-visible{outline:3px solid #ffd27d;outline-offset:2px}section{margin-top:12px;background:#184332;border:3px solid #76533b;border-radius:14px;padding:10px}#seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(65px,1fr));gap:4px}#seats span{text-align:center;padding:5px;border:1px solid transparent;font-size:.85rem}#seats .active{border-color:#ffd27d}#center{text-align:center;min-height:166px;padding:10px 0}#pot{font-size:1.4rem;color:#ffe0a1;margin:4px}#played{min-height:75px;display:flex;flex-wrap:wrap;justify-content:center;gap:3px}#hand{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin:12px 0}#played .card{width:clamp(32px,6vw,67px);align-self:center}.card{position:relative;min-width:0;width:100%;aspect-ratio:.73;background:#fff1d4;color:#18233b;text-align:left;border:1px solid #cdb78d;border-radius:5px;padding:0;overflow:hidden}.red{color:#a5292d}.index{position:absolute;top:3%;left:8%;display:grid;font:bold clamp(.8rem,2.3vw,1.45rem)/1 Georgia}.index small{font-size:.82em}.face{position:absolute;inset:26% 8% 5%;display:grid;place-items:center;font-size:clamp(1rem,3vw,2.5rem);line-height:1}.face img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}.pips{position:relative;width:100%;height:100%;font-size:clamp(.45rem,1.5vw,1.12rem)}.pips i{position:absolute;font-style:normal;transform:translate(-50%,-50%)}.card[aria-pressed=true]{transform:translateY(-4px);outline:2px solid #ffcc65}#play{background:#8e2c23}#notice,#move{font-size:.9rem;color:#e9dcc0}details{margin-top:13px}table{width:100%;border-collapse:collapse}td,th{padding:5px;text-align:right;border-bottom:1px solid #687768}td:first-child,th:first-child{text-align:left}@media(max-width:650px){#hand{grid-template-columns:repeat(9,minmax(0,1fr))}#seats{grid-template-columns:repeat(5,1fr)}#seats span{font-size:.72rem}.card{min-height:44px}}
+.hand-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.hand-sort{display:flex;align-items:center;gap:6px;font-size:.88rem}.hand-sort[hidden]{display:none}.hand-sort select{min-height:36px;padding:5px}.card.group-start{border-left:3px solid var(--group-ink)}.card.grouped{border-bottom:3px solid var(--group-ink)}
 </style>
 <main><header><h1>510K</h1><span id="round">대기 중</span></header>
 <div class="controls"><label>인원 <select id="people"><option>4</option><option>6</option><option>8</option><option selected>10</option></select></label><label>봇 난이도 <select id="level"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label><button id="start">게임 시작</button></div>
-<section aria-label="게임 테이블"><div id="seats"></div><div id="center"><div id="pot">테이블 점수 0점</div><div id="played"></div><p id="move"></p></div><strong id="turn"></strong><div id="hand" aria-label="내 손패"></div><div class="actions"><div><button id="pass" disabled>패스</button> <button id="play" disabled>내기</button> <button id="next" hidden>다음 라운드</button></div><span id="notice" role="status"></span></div></section>
+<section aria-label="게임 테이블"><div id="seats"></div><div id="center"><div id="pot">테이블 점수 0점</div><div id="played"></div><p id="move"></p></div><div class="hand-heading"><strong id="turn"></strong><label class="hand-sort" id="hand-sort" hidden>손패 정렬 <select id="sort-mode"><option value="rank">같은 카드끼리</option><option value="sequence">순서대로</option><option value="bomb">족보끼리</option></select></label></div><div id="hand" aria-label="내 손패"></div><div class="actions"><div><button id="pass" disabled>패스</button> <button id="play" disabled>내기</button> <button id="next" hidden>다음 라운드</button></div><span id="notice" role="status"></span></div></section>
 <details id="scores"><summary>점수표</summary><div id="board"></div></details>
 <details><summary>규칙</summary><p>두 사람당 한 덱, 각자 27장. 선공이 낸 패의 형태와 장수에 맞춰 더 높은 패를 내거나 족보로 덮습니다. 마지막으로 낸 사람이 점수패를 먹고 새로 시작합니다.</p><p>포카드 &lt; 가짜 510K &lt; 5카드, 6카드, … &lt; 진짜 510K (♣ &lt; ♥ &lt; ♦ &lt; ♠). 5는 5점, 10과 K는 각각 10점입니다. 1등 +100점, 꼴찌 −100점과 남은 점수패 감점. 꼴찌에게 마지막 덮기 기회가 있습니다.</p><p>시연판 기준으로 연속패는 5장, 연속 페어는 2쌍부터입니다. 패스 뒤 돌아온 차례에 다시 낼 수 있으며, 동급 족보로는 덮을 수 없습니다.</p></details></main>
 <script>
@@ -206,6 +207,38 @@ function face(c,interactive=false){
   }
   return button;
 }
+function arrangeHand(hand,mode){
+  let remaining=[...hand].sort(order);
+  if(mode==="rank") return [...groups(remaining).values()].map(cards=>({cards,label:cards.length>1?"같은 카드":""}));
+  const sorted=[];
+  while(remaining.length){
+    const candidates=choices(remaining).filter(({kind})=>kind.type===(mode==="bomb"?"bomb":"straight"));
+    const best=candidates.sort((a,b)=>mode==="bomb"
+      ?b.kind.value-a.kind.value
+      :b.cards.length-a.cards.length || a.kind.value-b.kind.value)[0];
+    if(!best) break;
+    sorted.push({cards:[...best.cards].sort(order),label:best.kind.label});
+    const used=new Set(best.cards);
+    remaining=remaining.filter(card=>!used.has(card));
+  }
+  if(remaining.length) sorted.push({cards:remaining,label:""});
+  return sorted;
+}
+function renderHand(){
+  el("hand-sort").hidden=false;
+  const colors=["#a24528","#275f71","#785891"];
+  const rows=arrangeHand(game.hands[0],el("sort-mode").value);
+  el("hand").replaceChildren(...rows.flatMap(({cards,label},groupIndex)=>cards.map((card,i)=>{
+    const button=face(card,true);
+    if(label){
+      button.classList.add("grouped");
+      if(i===0) button.classList.add("group-start");
+      button.style.setProperty("--group-ink",colors[groupIndex%colors.length]);
+      button.title=label;
+    }
+    return button;
+  })));
+}
 function selectedCards(){return game.hands[0].filter(c=>selected.has(c.id));}
 function actions(){
   const cards=selectedCards();
@@ -224,7 +257,7 @@ function render(){
   el("move").textContent=g.message;
   const status=g.done?(round===10?total.map((v,i)=>v===Math.max(...total)?name(i):"").filter(Boolean).join(", ")+" 우승":"라운드 종료"):name(g.active)+" 차례"+(g.final?" · 마지막 덮기":"");
   el("turn").textContent=status+" · 내 손패 "+g.hands[0].length+"장 · 먹은 점수 "+g.taken[0]+"점";
-  el("hand").replaceChildren(...g.hands[0].map(c=>face(c,true)));
+  renderHand();
   el("next").hidden=!g.done||round===10;
   el("board").innerHTML="<table><thead><tr><th>참가자</th><th>먹은 점수</th><th>라운드 점수</th><th>누적 점수</th></tr></thead><tbody>"+total.map((p,i)=>"<tr><td>"+name(i)+"</td><td>"+g.taken[i]+"</td><td>"+(g.done?last[i]:"—")+"</td><td>"+p+"</td></tr>").join("")+"</tbody></table>";
   actions();
@@ -260,4 +293,5 @@ el("start").onclick=()=>{
 el("next").onclick=()=>{round++;begin((round-1)%total.length);};
 el("play").onclick=()=>apply(selectedCards());
 el("pass").onclick=()=>apply([]);
+el("sort-mode").onchange=()=>{if(game) renderHand();};
 </script></html>
