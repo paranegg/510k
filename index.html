@@ -777,7 +777,7 @@ function renderCenter(){
 function renderSide(){
   const g=game;
   const order=total.map((t,i)=>({i,t})).sort((a,b)=>b.t-a.t);
-  $("standings").innerHTML=order.map(({i,t},k)=>'<li class="'+(i===0?"me":"")+'"><span class="rk">'+(k+1)+'</span><span>'+name(i)+'</span><span>'+t+(g.taken[i]?' <small>+'+g.taken[i]+'</small>':'')+'</span></li>').join("");
+  $("standings").innerHTML=order.map(({i,t},k)=>'<li class="'+(i===0?"me":"")+'"><span class="rk">'+(k+1)+'</span><span>'+name(i)+'</span><span>'+t+(g.taken[i]&&!g.done?' <small>+'+g.taken[i]+'</small>':'')+'</span></li>').join("");
   const text=e=>{
     const who="<b>"+name(e.seat)+"</b> ";
     if(e.kind==="play") return who+e.label+(e.cards.length<=6?" · "+e.cards.join(" "):"");
