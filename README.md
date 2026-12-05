@@ -1,2 +1,17 @@
-# 510k
-510K — Sichuan-style card game with 4–10 seats and computer opponents.
+# 510K
+
+5·10·K 점수패를 먹고 가장 먼저 손패를 비우는 클라이밍 카드 게임. 4~10인, 컴퓨터 봇과 대전합니다.
+
+- 플레이: https://paranegg.github.io/510k/
+- 빌드 과정 없는 단일 `index.html`. 홈 화면에 추가하면 앱처럼 실행됩니다 (`manifest.webmanifest`, `icons/`).
+
+## 구성 (`index.html`)
+
+1. 스타일
+2. 규칙 엔진 `K5` (DOM 없음, Node에서 `require`로도 불러올 수 있음)
+3. 카드 그림 데이터
+4. 화면: 타이틀, 원형 테이블, 손패, 결과 창, 효과음(Web Audio 합성), 이어하기 저장(localStorage)
+
+## 봇 난이도
+
+1 입문(무작위) ~ 5 전문가. 레벨마다 무작위성, 폭탄·진짜 510K를 깨지 않으려는 정도, 테이블 점수에 대한 욕심이 다르며, 시뮬레이션으로 윗단계가 아랫단계를 이기도록 맞췄습니다.
