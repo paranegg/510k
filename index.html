@@ -58,6 +58,8 @@ kbd{font:600 .72em var(--sans);border:1px solid #ffffff40;border-bottom-width:2p
 .card .face{position:absolute;inset:8% 6% 5% 27%;display:grid;place-items:center}
 .card.joker .index{font-size:calc(var(--cw)*.17);letter-spacing:-.06em}
 .card .face.art{inset:6% 6% 5% 27%;border:1px solid #18233b55;border-radius:calc(var(--cw)*.035);overflow:hidden;background:var(--card)}
+.card .face.court{border:0;border-radius:0;background:none}
+.card .face.court img{object-fit:contain;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent);mask-repeat:no-repeat}
 .card .face img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 30%}
 .card .pips{position:relative;width:100%;height:100%;font-size:calc(var(--cw)*.17);line-height:1}
 .card .pips i{position:absolute;font-style:normal;transform:translate(-50%,-50%)}
@@ -82,13 +84,14 @@ kbd{font:600 .72em var(--sans);border:1px solid #ffffff40;border-bottom-width:2p
 @media(max-width:520px){.setup fieldset{grid-template-columns:1fr;gap:6px}.setup fieldset .hint-line{grid-column:1;margin:0}.seg{width:100%}.seg label{flex:1}.seg span{width:100%;min-width:0;padding-inline:6px}.setup-actions .btn{flex:1}}
 
 /* ---------- Game layout ---------- */
-.game{display:grid;grid-template-rows:auto 1fr auto;min-height:100dvh;max-width:1320px;margin:0 auto;padding:0 clamp(8px,2vw,24px) env(safe-area-inset-bottom)}
+.game{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;min-height:100dvh;max-width:1320px;margin:0 auto;padding:0 clamp(8px,2vw,24px) env(safe-area-inset-bottom)}
 .bar{display:flex;align-items:center;gap:12px;min-height:54px;border-bottom:1px solid var(--line)}
 .bar .home{font:700 1.55rem var(--serif);background:none;border:0;padding:4px 6px;min-height:44px;margin-left:-6px;color:var(--ink)}
 .bar .round{font-variant-numeric:tabular-nums;color:var(--muted)}
 .bar .round b{color:var(--ink);font-family:var(--serif);font-size:1.12rem}
 .bar .tools{margin-left:auto;display:flex;gap:2px}
 .bar .tools .btn,.bar .round{white-space:nowrap}
+@media(max-width:360px){.bar{gap:6px}.bar .tools .btn{padding-inline:5px}}
 .stage{display:grid;gap:18px;padding:12px 0 6px;min-height:0;height:clamp(300px,calc(100dvh - 300px),620px)}
 @media(min-width:1040px){.stage{grid-template-columns:minmax(0,1fr) 230px}}
 
@@ -154,6 +157,9 @@ kbd{font:600 .72em var(--sans);border:1px solid #ffffff40;border-bottom-width:2p
 .hand{position:relative;margin:4px 0 2px;touch-action:none}
 .hand .card{position:absolute;left:0;top:0;transition:transform .15s cubic-bezier(.2,.8,.3,1),box-shadow .15s}
 .hand .card[aria-pressed=true]{transform:translateY(-16px);box-shadow:0 0 0 2px var(--gold),0 8px 14px #0008}
+.hand .card .index{left:3%;width:19px;font-size:max(13px,calc(var(--cw)*.25))}
+.hand .card .index small{font-size:max(12px,.8em);margin-top:1px}
+.hand .card.joker .index{font-size:max(10px,calc(var(--cw)*.17))}
 .hand .card:focus-visible{outline:3px solid #fff;outline-offset:2px;z-index:200}
 .hand .card.group-start::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--group-ink)}
 .hand .card.grouped{border-bottom:4px solid var(--group-ink)}
@@ -645,10 +651,10 @@ function cardArt(c,symbol){
 }
 function cardEl(c,interactive=false){
   const el=document.createElement(interactive?"button":"div");
-  const symbol=c.r===14?"✦":c.r===13?"✧":suits[c.s];
+  const symbol=c.r===14?"★":c.r===13?"☆":suits[c.s];
   const rank=ranks[c.r]??"JK";
   el.className="card"+([1,2].includes(c.s)&&c.r<13||c.r===14?" red":"")+(c.r>=13?" joker":"");
-  el.innerHTML='<span class="index">'+rank+'<small>'+symbol+'</small></span><span class="face'+([8,9,10,13,14].includes(c.r)?" art":"")+'" aria-hidden="true">'+cardArt(c,symbol)+'</span>';
+  el.innerHTML='<span class="index">'+rank+'<small>'+symbol+'</small></span><span class="face'+([8,9,10,13,14].includes(c.r)?" art":"")+([8,9,10].includes(c.r)?" court":"")+'" aria-hidden="true">'+cardArt(c,symbol)+'</span>';
   el.dataset.id=c.id;
   if(interactive){el.type="button";el.setAttribute("aria-label",cardName(c)+(points([c])?" ("+points([c])+"점)":""));}
   else el.setAttribute("aria-hidden","true");
@@ -942,7 +948,7 @@ function layoutHand(){
   const el=$("hand"),cards=[...el.children];
   if(!cards.length){el.style.height="40px";return;}
   const W=el.clientWidth,cw=cards[0].offsetWidth,ch=cards[0].offsetHeight;
-  const minStep=Math.max(20,cw*.4),maxStep=cw*.82,gap=cw*.22,n=cards.length;
+  const minStep=Math.max(23,cw*.4),maxStep=cw*.82,n=cards.length;
   let rows=1,per=n;
   for(rows=1;rows<4;rows++){
     per=Math.ceil(n/rows);
@@ -952,6 +958,7 @@ function layoutHand(){
   for(let r=0;r<rows;r++){
     const row=cards.slice(r*per,(r+1)*per);
     const breaks=row.reduce((s,c,i)=>s+(i&&c.dataset.group!==row[i-1].dataset.group?1:0),0);
+    const gap=breaks?Math.min(cw*.22,Math.max(0,(W-cw-(row.length-1)*minStep)/breaks)):0;
     const step=row.length>1?Math.min(maxStep,(W-cw-breaks*gap)/(row.length-1)):0;
     const width=cw+step*(row.length-1)+breaks*gap;
     let x=Math.max(0,(W-width)/2);
