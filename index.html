@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#13221a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="510K">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="./icons/510k-icon-192.png" type="image/png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icons/510k-icon-180.png">
 <link rel="manifest" href="./manifest.webmanifest">
@@ -211,6 +212,12 @@ tfoot td,td.total{font-weight:700}
 .fx .card{position:fixed;left:0;top:0;margin:0}
 .float{position:fixed;transform:translate(-50%,-50%);font:700 1.2rem var(--serif);color:var(--gold);text-shadow:0 1px 3px #000;white-space:nowrap}
 .toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0d1d15;border:1px solid #8c7a55;padding:10px 16px;border-radius:8px;z-index:60}
+/* Home-screen app on iPad/iPhone: the status bar sits over the page and iPadOS fades whatever is
+   right under it, so keep the top row a little further down than the bare safe area. */
+@media (display-mode:standalone){
+  .game{padding-top:calc(env(safe-area-inset-top) + 26px)}
+  .title{padding-top:calc(env(safe-area-inset-top) + 40px)}
+}
 
 /* ---------- Online ---------- */
 .setup-h{font:700 .82rem var(--sans);letter-spacing:.06em;color:var(--muted)}
