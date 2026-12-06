@@ -74,14 +74,14 @@ kbd{font:600 .72em var(--sans);border:1px solid #ffffff40;border-bottom-width:2p
 .wordmark{font:700 clamp(4rem,17vw,6.6rem)/.95 var(--serif);letter-spacing:-.02em;text-align:center}
 .tagline{margin:8px 0 28px;text-align:center;color:var(--muted)}
 .setup{display:grid;gap:18px;padding-top:22px;border-top:1px solid var(--line)}
-.setup fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:96px 1fr;align-items:center;gap:12px}
-.setup legend{float:left;padding:0;font-weight:700;color:var(--ink)}
-.setup fieldset .hint-line{grid-column:2;margin:-6px 0 0;font-size:.84rem;color:var(--muted)}
+.setup .opt{display:grid;grid-template-columns:96px 1fr;align-items:center;gap:12px}
+.setup .opt-l{font-weight:700;color:var(--ink)}
+.setup .opt .hint-line{grid-column:2;margin:-6px 0 0;font-size:.84rem;color:var(--muted)}
 .setup-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
 .setup-actions .btn{min-height:52px;font-size:1.08rem;padding-inline:26px}
 .setup-actions .btn small{font-weight:500;opacity:.8;margin-left:6px;font-size:.82em}
 .title-links{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap}
-@media(max-width:520px){.setup fieldset{grid-template-columns:1fr;gap:6px}.setup fieldset .hint-line{grid-column:1;margin:0}.seg{width:100%}.seg label{flex:1}.seg span{width:100%;min-width:0;padding-inline:6px}.setup-actions .btn{flex:1}}
+@media(max-width:520px){.setup .opt{grid-template-columns:1fr;gap:6px}.setup .opt .hint-line{grid-column:1;margin:0}.seg{width:100%}.seg label{flex:1}.seg span{width:100%;min-width:0;padding-inline:6px}.setup-actions .btn{flex:1}}
 
 /* ---------- Game layout ---------- */
 .game{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr auto;min-height:100dvh;max-width:1320px;margin:0 auto;padding:0 clamp(8px,2vw,24px) env(safe-area-inset-bottom)}
@@ -250,12 +250,12 @@ input::placeholder{color:#9d927a}
     <p class="tagline">5·10·K 점수패를 먹고 가장 먼저 손패를 비우는 카드 게임</p>
     <form id="setup" class="setup">
       <h2 class="setup-h">혼자 하기</h2>
-      <fieldset><legend>인원</legend>
+      <div class="opt" role="group" aria-labelledby="people-l"><span class="opt-l" id="people-l">인원</span>
         <div class="seg" id="people"></div>
         <p class="hint-line">나와 컴퓨터 봇들. 두 사람당 카드 한 벌, 각자 27장</p>
-      </fieldset>
-      <fieldset><legend>봇 난이도</legend><div class="seg" id="level"></div></fieldset>
-      <fieldset><legend>진행 속도</legend><div class="seg" id="speed"></div></fieldset>
+      </div>
+      <div class="opt" role="group" aria-labelledby="level-l"><span class="opt-l" id="level-l">봇 난이도</span><div class="seg" id="level"></div></div>
+      <div class="opt" role="group" aria-labelledby="speed-l"><span class="opt-l" id="speed-l">진행 속도</span><div class="seg" id="speed"></div></div>
       <div class="setup-actions">
         <button type="submit" class="btn primary" id="start">새 게임</button>
         <button type="button" class="btn" id="resume" hidden>이어하기 <small id="resume-note"></small></button>
