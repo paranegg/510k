@@ -373,6 +373,7 @@ input::placeholder{color:#9d927a}
     <li>낱장, 페어, 트리플, 트리플 + 1장, 트리플 + 2장</li>
     <li>연속패: 5장 이상 (3부터 A까지, 2와 조커는 못 씀)</li>
     <li>연속 페어: 2쌍 이상</li>
+    <li>연속 트리플: 트리플 2묶음 이상 (예: 333 444 555). 묶음마다 아무 카드나 최대 2장까지 붙일 수 있습니다. 받아칠 때는 묶음 수와 장수가 모두 같아야 합니다.</li>
     <li>숫자 순서: 3 &lt; 4 &lt; … &lt; K &lt; A &lt; 2 &lt; 흑백 조커 &lt; 컬러 조커</li>
   </ul>
   <h3>폭탄 (아무 패나 덮음)</h3>
@@ -414,7 +415,21 @@ function groups(cards){
   }
   return map;
 }
-function classify(cards){
+// Consecutive triples (333 444 555 …), each triple may carry up to 2 extra cards.
+// wantK: when answering a lead, read the cards as a run of that many triples if possible.
+function tripleRun(map,n,wantK){
+  const ranks=[...map].filter(([r,g])=>r<12&&g.length>=3).map(([r])=>r).sort((a,b)=>a-b);
+  let best=null;
+  for(let i=0;i<ranks.length;i++) for(let j=i;j<ranks.length&&ranks[j]===ranks[i]+j-i;j++){
+    const k=j-i+1,extra=n-3*k;
+    if(k<2||extra<0||extra>2*k||(wantK&&k!==wantK)) continue;
+    if(!best||k>best.k||(k===best.k&&ranks[j]>best.value)) best={k,value:ranks[j]};
+  }
+  if(!best) return null;
+  const extra=n-3*best.k;
+  return {type:"triples",n,k:best.k,value:best.value,label:"연속 트리플 "+best.k+"묶음"+(extra?" + "+extra+"장":"")};
+}
+function classify(cards,lead){
   const n=cards.length;
   if(!n) return null;
   const map=groups(cards);
@@ -434,6 +449,8 @@ function classify(cards){
   const highest=entries.at(-1)[0];
   if(sequential&&n>=5&&entries.length===n) return {type:"straight",n,value:highest,label:"연속패 "+n+"장"};
   if(sequential&&n>=4&&entries.every(([,g])=>g.length===2)) return {type:"pairs",n,value:highest,label:"연속 페어 "+n/2+"쌍"};
+  const run=n>=6&&((lead?.type==="triples"&&tripleRun(map,n,lead.k))||tripleRun(map,n));
+  if(run) return run;
   const core=entries.find(([,g])=>g.length===3);
   if(core&&n<=5) return {type:"triple",n,value:power(core[1]),label:"트리플 + "+(n-3)+"장"};
   return null;
@@ -442,17 +459,17 @@ function beats(a,b){
   if(!a) return false;
   if(!b) return true;
   if(a.type==="bomb") return b.type!=="bomb"||a.value>b.value;
-  return a.type===b.type&&a.n===b.n&&a.value>b.value;
+  return a.type===b.type&&a.n===b.n&&(a.k??0)===(b.k??0)&&a.value>b.value;
 }
 // Why a selection cannot be played, in words a player can act on.
 function explain(cards,lead){
   if(!cards.length) return "";
-  const kind=classify(cards);
+  const kind=classify(cards,lead);
   if(!kind) return "족보가 아닌 조합이에요";
   if(!lead) return kind.label;
   if(beats(kind,lead)) return kind.label;
   if(lead.type==="bomb") return kind.type==="bomb"?"더 센 폭탄이 필요해요":"폭탄은 더 센 폭탄으로만 덮어요";
-  if(kind.type!==lead.type||kind.n!==lead.n) return lead.label+"("+lead.n+"장)로 맞춰 내야 해요";
+  if(kind.type!==lead.type||kind.n!==lead.n||(kind.k??0)!==(lead.k??0)) return lead.label+"("+lead.n+"장)로 맞춰 내야 해요";
   return "앞 패보다 높아야 해요";
 }
 function deal(n){
@@ -497,7 +514,7 @@ function act(g,cards){
   const hand=g.hands[seat];
   const final=g.final;
   if(cards.length){
-    const kind=classify(cards);
+    const kind=classify(cards,g.lead?.kind);
     if(!beats(kind,g.lead?.kind)||new Set(cards).size!==cards.length||cards.some(c=>!hand.includes(c))) return false;
     g.hands[seat]=hand.filter(c=>!cards.includes(c));
     g.lead={seat,kind,cards};
@@ -533,7 +550,7 @@ function choices(hand,target){
   const result=[];
   const seen=new Set();
   function add(cards){
-    const kind=classify(cards);
+    const kind=classify(cards,target);
     if(!beats(kind,target)) return;
     const key=cards.map(c=>c.id).sort((a,b)=>a-b).join(",");
     if(seen.has(key)) return;
@@ -559,6 +576,22 @@ function choices(hand,target){
     for(let r=start;r<12&&(map.get(r)?.length??0)>=width;r++){
       cards.push(...map.get(r).slice(0,width));
       if(cards.length>=(width===1?5:4)) add([...cards]);
+    }
+  }
+  // Consecutive triples, bare and with 1 to 2 extra cards per triple.
+  const tripleRanks=[...map].filter(([r,g])=>r<12&&g.length>=3).map(([r])=>r).sort((a,b)=>a-b);
+  for(let i=0;i<tripleRanks.length;i++){
+    const core=[];
+    for(let j=i;j<tripleRanks.length&&tripleRanks[j]===tripleRanks[i]+j-i;j++){
+      core.push(...map.get(tripleRanks[j]).slice(0,3));
+      const k=j-i+1;
+      if(k<2) continue;
+      add([...core]);
+      const extras=hand.filter(c=>!core.includes(c));
+      for(const direction of [-1,1]){
+        extras.sort((a,b)=>direction*(points([a])-points([b]))||order(a,b));
+        for(let length=1;length<=2*k&&length<=extras.length;length++) add([...core,...extras.slice(0,length)]);
+      }
     }
   }
   const suitOptions=[2,7,10].map(r=>[...new Map((map.get(r)??[]).map(c=>[c.s,c])).values()]);
@@ -898,7 +931,7 @@ function renderStatus(){
 function renderPick(){
   const g=game,cards=selectedCards(),el=$("pick");
   const mine=!g.done&&g.active===0&&!pending;
-  const kind=classify(cards);
+  const kind=classify(cards,g.lead?.kind);
   const ok=beats(kind,g.lead?.kind);
   $("play").disabled=!mine||!ok;
   el.className="pick";
@@ -919,7 +952,7 @@ function arrangeHand(hand,mode){
   if(mode==="rank") return [...K5.groups(remaining).values()].map(cards=>({cards,label:cards.length>1?"같은 숫자":""}));
   const sorted=[];
   while(remaining.length){
-    const candidates=K5.choices(remaining).filter(({kind})=>mode==="bomb"?kind.type==="bomb":kind.type==="straight"||kind.type==="pairs");
+    const candidates=K5.choices(remaining).filter(({kind})=>mode==="bomb"?kind.type==="bomb":kind.type==="straight"||kind.type==="pairs"||(kind.type==="triples"&&kind.n===3*kind.k));
     const best=candidates.sort((a,b)=>mode==="bomb"?b.kind.value-a.kind.value:b.cards.length-a.cards.length||a.kind.value-b.kind.value)[0];
     if(!best) break;
     sorted.push({cards:[...best.cards].sort(K5.order),label:best.kind.label});
@@ -1001,7 +1034,7 @@ function toggle(id,on){
 function clearSelection(){selected.clear();hintState=null;renderHand();renderPick();}
 function playSelected(){
   const cards=selectedCards();
-  if(!game||game.done||game.active!==0||pending||!beats(classify(cards),game.lead?.kind)) return false;
+  if(!game||game.done||game.active!==0||pending||!beats(classify(cards,game.lead?.kind),game.lead?.kind)) return false;
   if(isClient()) return sendAct(cards);
   return apply(cards);
 }
