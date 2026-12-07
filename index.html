@@ -377,7 +377,7 @@ input::placeholder{color:#9d927a}
     <li>숫자 순서: 3 &lt; 4 &lt; … &lt; K &lt; A &lt; 2 &lt; 흑백 조커 &lt; 컬러 조커</li>
   </ul>
   <h3>폭탄 (아무 패나 덮음)</h3>
-  <ul class="ladder"><li>포카드</li><li>가짜 510K</li><li>5카드</li><li>6카드 …</li><li>진짜 510K</li></ul>
+  <ul class="ladder"><li>포카드</li><li>가짜 510K</li><li>5카드</li><li>진짜 510K</li><li>6카드</li><li>7카드</li><li>8카드 …</li></ul>
   <p>510K는 5, 10, K 한 장씩. 무늬가 모두 같으면 진짜 510K이고 ♣ &lt; ♥ &lt; ♦ &lt; ♠ 순입니다. 같은 급의 폭탄으로는 덮을 수 없습니다.</p>
   <h3>점수</h3>
   <ul>
@@ -435,9 +435,10 @@ function classify(cards,lead){
   const map=groups(cards);
   const entries=[...map].sort(([a],[b])=>a-b);
   const power=g=>g[0].r<13?g[0].r:13+g.filter(c=>c.r===14).length;
+  // Bomb ladder: 4-card < fake 510K < 5-card < true 510K < 6-card < 7-card < 8-card …
   if(n===3 && [2,7,10].every(r=>map.has(r))){
     const same=cards.every(c=>c.s===cards[0].s);
-    return {type:"bomb",n,value:same?3000+cards[0].s:150,label:same?"진짜 510K "+suits[cards[0].s]:"가짜 510K",true510k:same};
+    return {type:"bomb",n,value:same?250+cards[0].s:150,label:same?"진짜 510K "+suits[cards[0].s]:"가짜 510K",true510k:same};
   }
   if(entries.length===1){
     const value=power(cards);
